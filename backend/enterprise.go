@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 	"strconv"
 	"time"
 
@@ -141,6 +142,15 @@ const (
 			remarks, created_at, updated_at
 		FROM enterprises ORDER BY id
 	`
+	enterpriseSelect = `
+		SELECT id, enterprise_id, enterprise_name, industry, region,
+			annual_revenue, annual_rd_expense, rd_ratio, qualification,
+			cooperation_status, contact_person, contact_position, contact_phone,
+			liaison_department, internal_contact, visit_count, first_contact_date,
+			remarks, created_at, updated_at
+		FROM enterprises
+		WHERE 1 = 1
+	`
 	enterpriseGet = `
 		SELECT id, enterprise_id, enterprise_name, industry, region,
 			annual_revenue, annual_rd_expense, rd_ratio, qualification,
@@ -191,27 +201,6 @@ func createEnterprise(ctx *gofr.Context, enterprise *Enterprise) error {
 	}
 	enterprise.ID = id
 	return nil
-}
-
-func listEnterprises(ctx *gofr.Context) ([]Enterprise, error) {
-	anss, err := ctx.SQL.QueryContext(ctx, enterpriseList)
-	if err != nil {
-		return nil, err
-	}
-	defer anss.Close()
-
-	enterprises := make([]Enterprise, 0)
-	for anss.Next() {
-		enterprisei, err := scanEnterprise(anss)
-		if err != nil {
-			return nil, err
-		}
-		enterprises = append(enterprises, enterprisei)
-	}
-	if err := anss.Err(); err != nil {
-		return nil, err
-	}
-	return enterprises, nil
 }
 
 func getEnterprise(ctx *gofr.Context, id int64) (Enterprise, error) {
@@ -279,12 +268,138 @@ func formatTimeBetween(value Between[time.Time], layout string) Between[string] 
 	return ans
 }
 
+func parseFloatBetween(ctx *gofr.Context, key string) (Between[float64], error) {
+	var value Between[float64]
+
+	if raw := ctx.Param(key + "_min"); raw != "" {
+		min, err := strconv.ParseFloat(raw, 64)
+		if err != nil {
+			return value, fmt.Errorf("invalid %s_min: %w", key, err)
+		}
+		value.Min = &min
+	}
+
+	if raw := ctx.Param(key + "_max"); raw != "" {
+		max, err := strconv.ParseFloat(raw, 64)
+		if err != nil {
+			return value, fmt.Errorf("invalid %s_max: %w", key, err)
+		}
+		value.Max = &max
+	}
+
+	return value, nil
+}
+
+func parseIntBetween(ctx *gofr.Context, key string) (Between[int], error) {
+	var value Between[int]
+
+	if raw := ctx.Param(key + "_min"); raw != "" {
+		min, err := strconv.Atoi(raw)
+		if err != nil {
+			return value, fmt.Errorf("invalid %s_min: %w", key, err)
+		}
+		value.Min = &min
+	}
+
+	if raw := ctx.Param(key + "_max"); raw != "" {
+		max, err := strconv.Atoi(raw)
+		if err != nil {
+			return value, fmt.Errorf("invalid %s_max: %w", key, err)
+		}
+		value.Max = &max
+	}
+
+	return value, nil
+}
+
+func parseTimeBetween(ctx *gofr.Context, key string, layout string) (Between[time.Time], error) {
+	var value Between[time.Time]
+
+	if raw := ctx.Param(key + "_min"); raw != "" {
+		min, err := time.Parse(layout, raw)
+		if err != nil {
+			return value, fmt.Errorf("invalid %s_min: %w", key, err)
+		}
+		value.Min = &min
+	}
+
+	if raw := ctx.Param(key + "_max"); raw != "" {
+		max, err := time.Parse(layout, raw)
+		if err != nil {
+			return value, fmt.Errorf("invalid %s_max: %w", key, err)
+		}
+		value.Max = &max
+	}
+
+	return value, nil
+}
+
+func parseEnterpriseFilter(ctx *gofr.Context) (EnterpriseFilter, error) {
+	var filter EnterpriseFilter
+
+	// if value := ctx.Param("enterprise_id"); value != "" {
+	// 	filter.EnterpriseID = &value
+	// }
+	if value := ctx.Param("enterprise_name"); value != "" {
+		filter.EnterpriseName = &value
+	}
+	if value := ctx.Param("industry"); value != "" {
+		filter.Industry = &value
+	}
+	if value := ctx.Param("region"); value != "" {
+		filter.Region = &value
+	}
+	if value := ctx.Param("qualification"); value != "" {
+		filter.Qualification = &value
+	}
+	if value := ctx.Param("cooperation_status"); value != "" {
+		filter.CooperationStatus = &value
+	}
+	// if value := ctx.Param("contact_person"); value != "" {
+	// 	filter.ContactPerson = &value
+	// }
+	// if value := ctx.Param("contact_phone"); value != "" {
+	// 	filter.ContactPhone = &value
+	// }
+	// if value := ctx.Param("internal_contact"); value != "" {
+	// 	filter.InternalContact = &value
+	// }
+
+	// var err error
+	// filter.AnnualRevenue, err = parseFloatBetween(ctx, "annual_revenue")
+	// if err != nil {
+	// 	return filter, err
+	// }
+	// filter.AnnualRDExpense, err = parseFloatBetween(ctx, "annual_rd_expense")
+	// if err != nil {
+	// 	return filter, err
+	// }
+	// filter.RDRatio, err = parseFloatBetween(ctx, "rd_ratio")
+	// if err != nil {
+	// 	return filter, err
+	// }
+	// filter.VisitCount, err = parseIntBetween(ctx, "visit_count")
+	// if err != nil {
+	// 	return filter, err
+	// }
+	// filter.FirstContactDate, err = parseTimeBetween(ctx, "first_contact_date", "2006-01-02")
+	// if err != nil {
+	// 	return filter, err
+	// }
+	// filter.CreatedAt, err = parseTimeBetween(ctx, "created_at", time.RFC3339)
+	// if err != nil {
+	// 	return filter, err
+	// }
+	// filter.UpdatedAt, err = parseTimeBetween(ctx, "updated_at", time.RFC3339)
+	// if err != nil {
+	// 	return filter, err
+	// }
+
+	return filter, nil
+}
+
 func selectEnterprises(ctx *gofr.Context, filter EnterpriseFilter) ([]Enterprise, error) {
-	query := `
-		SELECT *
-		FROM enterprises
-		WHERE 1 = 1
-	`
+	query := enterpriseSelect
 	pams := make([]any, 0)
 
 	doAdd := func(condition string, value any) {
@@ -413,7 +528,11 @@ func deleteEnterprise(ctx *gofr.Context, id int64) error {
 
 func registerEnterpriseRoutes(app *gofr.App) {
 	app.GET("/enterprise", func(ctx *gofr.Context) (any, error) {
-		return listEnterprises(ctx)
+		filter, err := parseEnterpriseFilter(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return selectEnterprises(ctx, filter)
 	})
 	app.POST("/enterprise", func(ctx *gofr.Context) (any, error) {
 		var enterprise Enterprise
