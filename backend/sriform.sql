@@ -2,7 +2,9 @@ CREATE TABLE enterprises (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
 
     -- 编号
-    enterprise_id TEXT NOT NULL,
+    enterprise_id TEXT GENERATED ALWAYS AS (
+      'QY-' || strftime('%Y', created_at) || '-' || printf('%03d', id)
+    ) STORED NOT NULL UNIQUE,
     -- 企业名称
     enterprise_name TEXT NOT NULL,
     -- 产业领域

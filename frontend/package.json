@@ -1,0 +1,29 @@
+{
+  "name": "sriform",
+  "version": "1.0.0",
+  "description": "",
+  "source": "src/index.html",
+  "scripts": {
+    "start": "parcel",
+    "build": "parcel build"
+  },
+  "alias": {
+    "react": "preact/compat",
+    "react-dom/test-utils": "preact/test-utils",
+    "react-dom": "preact/compat",
+    "react/jsx-runtime": "preact/jsx-runtime"
+  },
+  "dependencies": {
+    "antd": "^6.7.3",
+    "dayjs": "^1.11.23",
+    "preact": "^11.3.0",
+    "preact-iso": "^2.12.2",
+    "typescript": "^7.0.2"
+  },
+  "devDependencies": {
+    "parcel": "^2.16.4"
+  },
+  "@parcel/resolver-default": {
+    "packageExports": true
+  }
+}

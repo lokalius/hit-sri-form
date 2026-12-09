@@ -126,12 +126,12 @@ func scanEnterprise(row enterpriseScanner) (Enterprise, error) {
 const (
 	enterpriseCreate = `
 		INSERT INTO enterprises (
-			enterprise_id, enterprise_name, industry, region,
+			enterprise_name, industry, region,
 			annual_revenue, annual_rd_expense, qualification,
 			cooperation_status, contact_person, contact_position, contact_phone,
 			liaison_department, internal_contact, visit_count,
 			first_contact_date, remarks
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 	enterpriseList = `
 		SELECT id, enterprise_id, enterprise_name, industry, region,
@@ -151,7 +151,6 @@ const (
 	`
 	enterpriseUpdate = `
 		UPDATE enterprises SET
-			enterprise_id = ?,
 			enterprise_name = ?,
 			industry = ?,
 			region = ?,
@@ -175,7 +174,7 @@ const (
 
 func createEnterprise(ctx *gofr.Context, enterprise *Enterprise) error {
 	ans, err := ctx.SQL.ExecContext(ctx, enterpriseCreate,
-		enterprise.EnterpriseID, enterprise.EnterpriseName,
+		enterprise.EnterpriseName,
 		enterprise.Industry, enterprise.Region,
 		enterprise.AnnualRevenue, enterprise.AnnualRDExpense, enterprise.Qualification,
 		enterprise.CooperationStatus, enterprise.ContactPerson,
@@ -227,29 +226,29 @@ type Between[T any] struct {
 
 type EnterpriseFilter struct {
 	// 编号
-	EnterpriseID *string // 等于
+	EnterpriseID *string
 	// 企业名称
-	EnterpriseName *string // 包含
+	EnterpriseName *string
 	// 产业领域
-	Industry *string // 包含
+	Industry *string
 	// 所在区域
-	Region *string // 包含
+	Region *string
 	// 上一年度营收金额（万元）
-	AnnualRevenue Between[float64] // 能否变成二元元组？如果某一个为空说明没有对应的上下界
+	AnnualRevenue Between[float64]
 	// 上一年度研发金额（万元）
-	AnnualRDExpense Between[float64] // 能否变成二元元组？如果某一个为空说明没有对应的上下界
+	AnnualRDExpense Between[float64]
 	// 研发占营收比例（%）
-	RDRatio Between[float64] // 能否变成二元元组？如果某一个为空说明没有对应的上下界
+	RDRatio Between[float64]
 	// 企业资质
-	Qualification *string // 等于
+	Qualification *string
 	// 合作状态
-	CooperationStatus *string // 等于
+	CooperationStatus *string
 	// 联系人
-	ContactPerson *string // 等于
+	ContactPerson *string
 	// 联系电话
-	ContactPhone *string // 等于
+	ContactPhone *string
 	// 院内对接人
-	InternalContact *string // 等于
+	InternalContact *string
 	// 走访次数
 	VisitCount Between[int]
 	// 首次对接日期
@@ -367,7 +366,6 @@ func selectEnterprises(ctx *gofr.Context, filter EnterpriseFilter) ([]Enterprise
 
 func updateEnterprise(ctx *gofr.Context, enterprise *Enterprise) error {
 	ans, err := ctx.SQL.ExecContext(ctx, enterpriseUpdate,
-		enterprise.EnterpriseID,
 		enterprise.EnterpriseName,
 		enterprise.Industry,
 		enterprise.Region,
@@ -414,10 +412,10 @@ func deleteEnterprise(ctx *gofr.Context, id int64) error {
 }
 
 func registerEnterpriseRoutes(app *gofr.App) {
-	app.GET("/enterprises", func(ctx *gofr.Context) (any, error) {
+	app.GET("/enterprise", func(ctx *gofr.Context) (any, error) {
 		return listEnterprises(ctx)
 	})
-	app.POST("/enterprises", func(ctx *gofr.Context) (any, error) {
+	app.POST("/enterprise", func(ctx *gofr.Context) (any, error) {
 		var enterprise Enterprise
 		if err := ctx.Bind(&enterprise); err != nil {
 			return nil, err
@@ -427,21 +425,21 @@ func registerEnterpriseRoutes(app *gofr.App) {
 		}
 		return enterprise, nil
 	})
-	app.GET("/enterprises/{id}", func(ctx *gofr.Context) (any, error) {
+	app.GET("/enterprise/{id}", func(ctx *gofr.Context) (any, error) {
 		id, err := strconv.ParseInt(ctx.PathParam("id"), 10, 64)
 		if err != nil {
 			return nil, err
 		}
 		return getEnterprise(ctx, id)
 	})
-	app.PUT("/enterprises", func(ctx *gofr.Context) (any, error) {
+	app.PUT("/enterprise", func(ctx *gofr.Context) (any, error) {
 		var enterprise Enterprise
 		if err := ctx.Bind(&enterprise); err != nil {
 			return nil, err
 		}
 		return nil, updateEnterprise(ctx, &enterprise)
 	})
-	app.DELETE("/enterprises/{id}", func(ctx *gofr.Context) (any, error) {
+	app.DELETE("/enterprise/{id}", func(ctx *gofr.Context) (any, error) {
 		id, err := strconv.ParseInt(ctx.PathParam("id"), 10, 64)
 		if err != nil {
 			return nil, err
