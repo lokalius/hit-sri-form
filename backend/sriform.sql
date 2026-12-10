@@ -51,3 +51,15 @@ CREATE TABLE enterprises (
     CHECK (annual_rd_expense IS NULL OR annual_rd_expense >= 0),
     CHECK (visit_count >= 0)
 );
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT GENERATED ALWAYS AS (
+    'SU-' || strftime('%Y', created_at) || '-' || printf('%03d', id)
+  ) STORED NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  realname TEXT NOT NULL,
+  user_role TEXT NOT NULL DEFAULT 'simple',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

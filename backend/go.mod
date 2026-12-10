@@ -2,7 +2,10 @@ module sriform
 
 go 1.27.0
 
-require gofr.dev v1.64.0
+require (
+	github.com/alexedwards/argon2id v1.0.0
+	gofr.dev v1.64.0
+)
 
 require (
 	cloud.google.com/go v0.123.0 // indirect
