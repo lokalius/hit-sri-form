@@ -3,6 +3,8 @@ import {
   Button, Card, Col, DatePicker, Form, Input, InputNumber,
   Modal, Row, Select, Space, Table, message} from "antd";
 import type {TableProps} from "antd";
+import dayjs from "dayjs";
+import type {Dayjs} from "dayjs";
 const {TextArea} = Input;
 
 const backUrl = "http://127.0.0.1:8000"
@@ -28,6 +30,10 @@ interface EnterpriseInfo {
   remarks: string | null;
 }
 
+type EnterpriseInfoForm = Omit<EnterpriseInfo, "first_contact_date"> & {
+  first_contact_date: Dayjs | null;
+};
+
 const cooperationOptions = [
   { label: "未合作", value: "未合作" },
   { label: "在谈", value: "在谈" },
@@ -36,10 +42,14 @@ const cooperationOptions = [
 ];
 
 interface EnterpriseFormProps {
+  mode: "create" | "edit",
+  initialValues?: Partial<EnterpriseInfoForm>;
   onSuccess?: () => void;
 }
 
 const EnterpriseForm = function (props: EnterpriseFormProps) {
+  const {mode, initialValues} = props;
+
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
@@ -48,9 +58,15 @@ const EnterpriseForm = function (props: EnterpriseFormProps) {
   const rdRatio = annualRevenue == null || annualRevenue === 0 || annualRDExpense == null
     ? null : Number(((annualRDExpense / annualRevenue) * 100).toFixed(2));
 
-  async function handleSubmit(vals: Record<string, any>) {
+  useEffect(function () {
+    if (initialValues) {
+      form.setFieldsValue(initialValues);
+    }
+  }, [initialValues]);
+
+  async function handleSubmit(vals: EnterpriseInfoForm) {
     const payload: EnterpriseInfo = {
-      id: 0, enterprise_id: "0",
+      id: initialValues?.id ?? 0, enterprise_id: initialValues?.enterprise_id ?? "0",
       enterprise_name: vals.enterprise_name,
       industry: vals.industry ?? null,
       region: vals.region ?? null,
@@ -73,17 +89,25 @@ const EnterpriseForm = function (props: EnterpriseFormProps) {
     setLoading(true);
 
     try {
-      const response = await fetch(`${backUrl}/enterprise`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
+      const response = mode === "create"
+        ? await fetch(`${backUrl}/enterprise`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        })
+        : await fetch(`${backUrl}/enterprise`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      message.success("企业信息提交成功");
+      message.success(mode === "create" ? "企业信息提交成功" : "企业信息修改成功");
       form.resetFields();
       props.onSuccess?.();
     } catch (error) {
@@ -101,9 +125,7 @@ const EnterpriseForm = function (props: EnterpriseFormProps) {
   return <Form
     form={form} layout="vertical"
     onFinish={handleSubmit} onFinishFailed={handleFinishFailed}
-    initialValues={{
-      visit_count: 0
-    }}>
+    initialValues={props.initialValues}>
     <Space orientation="vertical" size="large" style={{ width: "100%" }}>
       <Card title="基本信息">
         <Row gutter={24}>
@@ -249,6 +271,7 @@ const EnterpriseForm = function (props: EnterpriseFormProps) {
 interface EnterpriseTableProps {
   filters?: EnterpriseFilters;
   refreshKey?: number;
+  onEdit?: (record: EnterpriseInfo) => void;
 }
 
 const EnterpriseTable = function (props: EnterpriseTableProps) {
@@ -340,6 +363,24 @@ const EnterpriseTable = function (props: EnterpriseTableProps) {
       dataIndex: "remarks",
       width: 200,
       ellipsis: true
+    },
+    {
+      title: "操作",
+      key: "action",
+      width: 100,
+      fixed: "right",
+      render: function (_, record) {
+        return (
+          <Button
+            type="link"
+            onClick={function () {
+              props.onEdit?.(record);
+            }}
+          >
+            修改
+          </Button>
+        );
+      }
     }
   ];
 
@@ -413,6 +454,7 @@ export const Enterprise = function () {
   const [form] = Form.useForm<EnterpriseFilters>();
   const [filters, setFilters] = useState<EnterpriseFilters>({});
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState<EnterpriseInfoForm | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   function handleSearch(values: EnterpriseFilters) {
@@ -424,8 +466,24 @@ export const Enterprise = function () {
     setFilters({});
   }
 
-  function handleCreateSuccess() {
+  function handleCreate() {
+    setEditingRecord(null);
+    setModalOpen(true);
+  }
+
+  function handleEdit(record: EnterpriseInfo) {
+    setEditingRecord({
+      ...record,
+      first_contact_date: record.first_contact_date
+        ? dayjs(record.first_contact_date)
+        : null
+    });
+    setModalOpen(true);
+  }
+
+  function handleSuccess() {
     setModalOpen(false);
+    setEditingRecord(null);
     setRefreshKey(function (value) {
       return value + 1;
     });
@@ -471,20 +529,27 @@ export const Enterprise = function () {
         </Form>
       </Card>
 
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <Button type="primary" onClick={() => setModalOpen(true)}>
+      <div style={{display: "flex", justifyContent: "flex-end"}}>
+        <Button type="primary" onClick={handleCreate}>
           创建
         </Button>
       </div>
 
-      <EnterpriseTable filters={filters} refreshKey={refreshKey}/>
+      <EnterpriseTable filters={filters} refreshKey={refreshKey} onEdit={handleEdit}/>
     </Space>
 
     <Modal
       title="创建企业" open={modalOpen}
-      onCancel={() => setModalOpen(false)}
+      onCancel={function () {
+        setModalOpen(false);
+        setEditingRecord(null);
+      }}
       footer={null} width={900}>
-      <EnterpriseForm onSuccess={handleCreateSuccess} />
+      <EnterpriseForm
+        mode={editingRecord ? "edit" : "create"}
+        initialValues={editingRecord ?? undefined}
+        onSuccess={handleSuccess}
+      />
     </Modal>
   </div>;
 }

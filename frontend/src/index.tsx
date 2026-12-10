@@ -4,7 +4,7 @@ import {Enterprise} from './enterprise';
 
 export function App() {
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{padding: 24}}>
       <LocationProvider>
         <ErrorBoundary>
           <Route path="/" component={Enterprise}></Route>
