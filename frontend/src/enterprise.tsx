@@ -126,13 +126,13 @@ const EnterpriseForm = function (props: EnterpriseFormProps) {
     form={form} layout="vertical"
     onFinish={handleSubmit} onFinishFailed={handleFinishFailed}
     initialValues={props.initialValues}>
-    <Space orientation="vertical" size="large" style={{ width: "100%" }}>
+    <Space orientation="vertical" size="large" style={{"width": "100%"}}>
       <Card title="基本信息">
         <Row gutter={24}>
           <Col xs={24} md={12}>
             <Form.Item
               label="企业名称" name="enterprise_name"
-              rules={[{required: true, message: "请输入企业名称"}]}>
+              rules={[{"required": true, "message": "请输入企业名称"}]}>
               <Input placeholder="请输入企业名称" />
             </Form.Item>
           </Col>
@@ -167,21 +167,21 @@ const EnterpriseForm = function (props: EnterpriseFormProps) {
           <Col xs={24} md={8}>
             <Form.Item label="上一年度营收（万元）" name="annual_revenue">
               <InputNumber
-                style={{width: "100%"}}
+                style={{"width": "100%"}}
                 min={0} precision={2} placeholder="请输入营收金额"></InputNumber>
             </Form.Item>
           </Col>
           <Col xs={24} md={8}>
             <Form.Item label="上一年度研发金额（万元）" name="annual_rd_expense">
               <InputNumber
-                style={{width: "100%"}}
+                style={{"width": "100%"}}
                 min={0} precision={2} placeholder="请输入研发金额"></InputNumber>
             </Form.Item>
           </Col>
           <Col xs={24} md={8}>
             <Form.Item label="研发占营收比例（%）">
               <InputNumber
-                style={{width: "100%"}} disabled={true}
+                style={{"width": "100%"}} disabled={true}
                 precision={2} value={rdRatio}></InputNumber>
             </Form.Item>
           </Col>
@@ -225,7 +225,7 @@ const EnterpriseForm = function (props: EnterpriseFormProps) {
               <InputNumber
                 min={0}
                 precision={0}
-                style={{ width: "100%" }}
+                style={{"width": "100%"}}
                 placeholder="请输入走访次数"
               />
             </Form.Item>
@@ -233,7 +233,7 @@ const EnterpriseForm = function (props: EnterpriseFormProps) {
           <Col xs={24} md={12}>
             <Form.Item label="首次对接日期" name="first_contact_date">
               <DatePicker
-                style={{ width: "100%" }}
+                style={{"width": "100%"}}
                 placeholder="请选择首次对接日期"
                 format="YYYY-MM-DD"
               />
@@ -253,7 +253,7 @@ const EnterpriseForm = function (props: EnterpriseFormProps) {
         </Form.Item>
       </Card>
 
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+      <div style={{"display": "flex", "justifyContent": "flex-end"}}>
         <Space>
           <Button onClick={() => form.resetFields()}>
             重置
@@ -489,8 +489,8 @@ export const Enterprise = function () {
     });
   }
 
-  return <div style={{ padding: 24 }}>
-    <Space orientation="vertical" size="large" style={{ width: "100%" }}>
+  return <div style={{"padding": 24}}>
+    <Space orientation="vertical" size="large" style={{"width": "100%"}}>
       <Card>
         <Form form={form} layout="vertical" onFinish={handleSearch}>
           <Row gutter={24}>
